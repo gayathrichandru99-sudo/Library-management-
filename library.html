@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Library Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0f1923;
+      --card: #162032;
+      --border: rgba(99,179,237,0.15);
+      --teal: #38b2ac;
+      --gold: #f6ad55;
+      --red: #fc8181;
+      --green: #68d391;
+      --text: #e2e8f0;
+      --muted: #718096;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #0d2137, #162032);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .header-icon { font-size: 2rem; }
+    header h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); }
+    header p { font-size: 0.82rem; color: var(--muted); margin-top: 0.1rem; }
+    .header-badge {
+      margin-left: auto; background: rgba(56,178,172,0.15);
+      border: 1px solid rgba(56,178,172,0.4);
+      color: var(--teal); font-size: 0.75rem; padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; padding: 1.5rem 2rem;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.2rem; text-align: center;
+    }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* MAIN */
+    .main { display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem; padding: 0 2rem 2rem; }
+
+    /* FORM */
+    .form-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+      height: fit-content;
+    }
+    .form-card h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1.2rem; color: var(--teal); }
+    .form-group { margin-bottom: 1rem; }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.4rem; }
+    input, select {
+      width: 100%; background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 0.65rem 0.9rem; color: var(--text); font-size: 0.9rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--teal); }
+    select option { background: #162032; }
+    .btn-add {
+      width: 100%; background: var(--teal); color: #fff;
+      border: none; border-radius: 6px; padding: 0.75rem;
+      font-size: 0.95rem; font-weight: 500; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.2s, transform 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* TABS */
+    .right-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .tabs { display: flex; gap: 0.5rem; }
+    .tab {
+      padding: 0.5rem 1.2rem; border-radius: 6px; font-size: 0.85rem;
+      cursor: pointer; border: 1px solid var(--border);
+      background: transparent; color: var(--muted);
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .tab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+    /* SEARCH */
+    .search-bar {
+      display: flex; gap: 0.7rem;
+    }
+    .search-bar input { flex: 1; }
+
+    /* TABLE */
+    .table-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: rgba(56,178,172,0.1); }
+    th { padding: 0.85rem 1rem; text-align: left; font-size: 0.78rem;
+         color: var(--teal); letter-spacing: 1px; text-transform: uppercase; }
+    td { padding: 0.85rem 1rem; font-size: 0.88rem; border-top: 1px solid var(--border); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge {
+      display: inline-block; font-size: 0.7rem; padding: 0.2rem 0.6rem;
+      border-radius: 20px; font-weight: 500;
+    }
+    .badge-available { background: rgba(104,211,145,0.15); color: var(--green); }
+    .badge-borrowed { background: rgba(252,129,129,0.15); color: var(--red); }
+    .badge-fiction { background: rgba(246,173,85,0.15); color: var(--gold); }
+    .badge-science { background: rgba(56,178,172,0.15); color: var(--teal); }
+    .badge-history { background: rgba(159,122,234,0.15); color: #b794f4; }
+    .badge-tech { background: rgba(99,179,237,0.15); color: #63b3ed; }
+
+    .btn-action {
+      border: none; border-radius: 4px; padding: 0.3rem 0.7rem;
+      font-size: 0.75rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-weight: 500; transition: opacity 0.2s;
+    }
+    .btn-borrow { background: rgba(246,173,85,0.2); color: var(--gold); }
+    .btn-return { background: rgba(104,211,145,0.2); color: var(--green); }
+    .btn-delete { background: rgba(252,129,129,0.2); color: var(--red); }
+    .btn-action:hover { opacity: 0.7; }
+
+    .empty { text-align: center; padding: 3rem; color: var(--muted); font-size: 0.9rem; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--card); border: 1px solid var(--teal);
+      color: var(--text); padding: 0.8rem 1.5rem;
+      border-radius: 8px; font-size: 0.88rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.3s; z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 800px) {
+      .main { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">📚</div>
+  <div>
+    <h1>Library Management System</h1>
+    <p>Manage books, members & borrowing records</p>
+  </div>
+  <div class="header-badge">Built with HTML/CSS/JS</div>
+</header>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num" id="totalBooks">0</div>
+    <div class="stat-label">Total Books</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="availableBooks">0</div>
+    <div class="stat-label">Available</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="borrowedBooks">0</div>
+    <div class="stat-label">Borrowed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="totalMembers">0</div>
+    <div class="stat-label">Members</div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- FORM -->
+  <div class="form-card">
+    <h2>➕ Add New Book</h2>
+    <div class="form-group">
+      <label>Book Title</label>
+      <input type="text" id="bookTitle" placeholder="e.g. The Alchemist"/>
+    </div>
+    <div class="form-group">
+      <label>Author Name</label>
+      <input type="text" id="bookAuthor" placeholder="e.g. Paulo Coelho"/>
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select id="bookCategory">
+        <option value="Fiction">Fiction</option>
+        <option value="Science">Science</option>
+        <option value="History">History</option>
+        <option value="Technology">Technology</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Book ID</label>
+      <input type="text" id="bookId" placeholder="e.g. BK001"/>
+    </div>
+    <button class="btn-add" onclick="addBook()">Add Book to Library</button>
+
+    <h2 style="margin-top:1.8rem">👤 Add Member</h2>
+    <div class="form-group">
+      <label>Member Name</label>
+      <input type="text" id="memberName" placeholder="e.g. Priya Sharma"/>
+    </div>
+    <div class="form-group">
+      <label>Member ID</label>
+      <input type="text" id="memberId" placeholder="e.g. M001"/>
+    </div>
+    <button class="btn-add" onclick="addMember()" style="background:#805ad5">Add Member</button>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('books', this)">📚 Books</button>
+      <button class="tab" onclick="switchTab('members', this)">👥 Members</button>
+      <button class="tab" onclick="switchTab('borrowed', this)">📋 Borrowed</button>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍  Search..." oninput="renderAll()"/>
+    </div>
+
+    <div class="table-card" id="tableContainer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let books = [
+    { id: 'BK001', title: 'The Alchemist', author: 'Paulo Coelho', category: 'Fiction', status: 'Available', borrowedBy: '' },
+    { id: 'BK002', title: 'A Brief History of Time', author: 'Stephen Hawking', category: 'Science', status: 'Available', borrowedBy: '' },
+    { id: 'BK003', title: 'Clean Code', author: 'Robert C. Martin', category: 'Technology', status: 'Available', borrowedBy: '' },
+    { id: 'BK004', title: 'Sapiens', author: 'Yuval Noah Harari', category: 'History', status: 'Available', borrowedBy: '' },
+  ];
+
+  let members = [
+    { id: 'M001', name: 'Priya Sharma', borrowed: [] },
+    { id: 'M002', name: 'Rahul Kumar', borrowed: [] },
+  ];
+
+  let currentTab = 'books';
+
+  function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('searchInput').value = '';
+    renderAll();
+  }
+
+  function addBook() {
+    const title = document.getElementById('bookTitle').value.trim();
+    const author = document.getElementById('bookAuthor').value.trim();
+    const category = document.getElementById('bookCategory').value;
+    const id = document.getElementById('bookId').value.trim();
+    if (!title || !author || !id) return showToast('⚠️ Please fill all book fields!');
+    if (books.find(b => b.id === id)) return showToast('⚠️ Book ID already exists!');
+    books.push({ id, title, author, category, status: 'Available', borrowedBy: '' });
+    document.getElementById('bookTitle').value = '';
+    document.getElementById('bookAuthor').value = '';
+    document.getElementById('bookId').value = '';
+    updateStats(); renderAll();
+    showToast('✅ Book added successfully!');
+  }
+
+  function addMember() {
+    const name = document.getElementById('memberName').value.trim();
+    const id = document.getElementById('memberId').value.trim();
+    if (!name || !id) return showToast('⚠️ Please fill all member fields!');
+    if (members.find(m => m.id === id)) return showToast('⚠️ Member ID already exists!');
+    members.push({ id, name, borrowed: [] });
+    document.getElementById('memberName').value = '';
+    document.getElementById('memberId').value = '';
+    updateStats(); renderAll();
+    showToast('✅ Member added successfully!');
+  }
+
+  function borrowBook(bookId) {
+    if (members.length === 0) return showToast('⚠️ No members available!');
+    const memberNames = members.map(m => `${m.name} (${m.id})`).join('\n');
+    const input = prompt('Enter Member ID to borrow:\n\nAvailable Members:\n' + memberNames);
+    if (!input) return;
+    const member = members.find(m => m.id === input.trim());
+    if (!member) return showToast('⚠️ Member not found!');
+    const book = books.find(b => b.id === bookId);
+    if (book.status === 'Borrowed') return showToast('⚠️ Book already borrowed!');
+    book.status = 'Borrowed';
+    book.borrowedBy = member.name + ' (' + member.id + ')';
+    member.borrowed.push(bookId);
+    updateStats(); renderAll();
+    showToast('📖 ' + book.title + ' borrowed by ' + member.name);
+  }
+
+  function returnBook(bookId) {
+    const book = books.find(b => b.id === bookId);
+    const memberId = book.borrowedBy.match(/\(([^)]+)\)/)?.[1];
+    const member = members.find(m => m.id === memberId);
+    if (member) member.borrowed = member.borrowed.filter(id => id !== bookId);
+    book.status = 'Available';
+    book.borrowedBy = '';
+    updateStats(); renderAll();
+    showToast('✅ ' + book.title + ' returned successfully!');
+  }
+
+  function deleteBook(bookId) {
+    if (!confirm('Delete this book?')) return;
+    books = books.filter(b => b.id !== bookId);
+    updateStats(); renderAll();
+    showToast('🗑️ Book deleted!');
+  }
+
+  function deleteMember(memberId) {
+    if (!confirm('Delete this member?')) return;
+    members = members.filter(m => m.id !== memberId);
+    updateStats(); renderAll();
+    showToast('🗑️ Member deleted!');
+  }
+
+  function updateStats() {
+    document.getElementById('totalBooks').textContent = books.length;
+    document.getElementById('availableBooks').textContent = books.filter(b => b.status === 'Available').length;
+    document.getElementById('borrowedBooks').textContent = books.filter(b => b.status === 'Borrowed').length;
+    document.getElementById('totalMembers').textContent = members.length;
+  }
+
+  function getCategoryBadge(cat) {
+    const map = { Fiction: 'fiction', Science: 'science', History: 'history', Technology: 'tech' };
+    return `<span class="badge badge-${map[cat] || 'fiction'}">${cat}</span>`;
+  }
+
+  function renderAll() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const container = document.getElementById('tableContainer');
+
+    if (currentTab === 'books') {
+      const filtered = books.filter(b =>
+        b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.id.toLowerCase().includes(q)
+      );
+      if (filtered.length === 0) { container.innerHTML = '<div class="empty">📭 No books found</div>'; return; }
+      container.innerHTML = `<table>
+        <thead><tr><th>Book ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${filtered.map(b => `<tr>
+          <td style="color:var(--muted);font-size:0.8rem">${b.id}</td>
+          <td style="font-weight:500">${b.title}</td>
+          <td style="color:var(--muted)">${b.author}</td>
+          <td>${getCategoryBadge(b.category)}</td>
+          <td><span class="badge badge-${b.status === 'Available' ? 'available' : 'borrowed'}">${b.status}</span></td>
+          <td style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            ${b.status === 'Available'
+              ? `<button class="btn-action btn-borrow" onclick="borrowBook('${b.id}')">Borrow</button>`
+              : `<button class="btn-action btn-return" onclick="returnBook('${b.id}')">Return</button>`}
+            <button class="btn-action btn-delete" onclick="deleteBook('${b.id}')">Delete</button>
+          </td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+
+    else if (currentTab === 'members') {
+      const filtered = members.filter(m =>
+        m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)
+      );
+      if (filtered.length === 0) { container.innerHTML = '<div class="empty">👥 No members found</div>'; return; }
+      container.innerHTML = `<table>
+        <thead><tr><th>Member ID</th><th>Name</th><th>Books Borrowed</th><th>Actions</th></tr></thead>
+        <tbody>${filtered.map(m => `<tr>
+          <td style="color:var(--muted);font-size:0.8rem">${m.id}</td>
+          <td style="font-weight:500">${m.name}</td>
+          <td><span class="badge badge-${m.borrowed.length > 0 ? 'borrowed' : 'available'}">${m.borrowed.length} book${m.borrowed.length !== 1 ? 's' : ''}</span></td>
+          <td><button class="btn-action btn-delete" onclick="deleteMember('${m.id}')">Delete</button></td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+
+    else {
+      const borrowed = books.filter(b => b.status === 'Borrowed' && b.borrowedBy.toLowerCase().includes(q));
+      if (borrowed.length === 0) { container.innerHTML = '<div class="empty">📋 No borrowed books</div>'; return; }
+      container.innerHTML = `<table>
+        <thead><tr><th>Book ID</th><th>Title</th><th>Borrowed By</th><th>Category</th><th>Action</th></tr></thead>
+        <tbody>${borrowed.map(b => `<tr>
+          <td style="color:var(--muted);font-size:0.8rem">${b.id}</td>
+          <td style="font-weight:500">${b.title}</td>
+          <td style="color:var(--gold)">${b.borrowedBy}</td>
+          <td>${getCategoryBadge(b.category)}</td>
+          <td><button class="btn-action btn-return" onclick="returnBook('${b.id}')">Return</button></td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  updateStats();
+  renderAll();
+</script>
+</body>
+</html>
